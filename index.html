@@ -1,51 +1,66 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Fireworks with Start Button on the middle</title>
-<style>
-  html,body { height:100%; margin:0; }
-  body {look}
-    background: #2b2b2b; /* dark grey */
-    overflow: hidden;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-  canvas {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display:none; /* hidden until start */
-    cursor: crosshair;
-  }
-  #startBtn {
-    padding: 18px 40px;
-    font-size: 1.5rem;
-    font-weight: bold;
-    color: white;
-    border: none;
-    border-radius: 50px;
-    background: linear-gradient(90deg, #ff4b2b, #ff416c, #fffb00, #00ffea, #00c6ff, #ff00ff);
-    background-size: 400% 400%;
-    box-shadow: 0 0 25px rgba(255,255,255,0.6);
-    cursor: pointer;
-    animation: gradientShift 6s ease infinite, pulse 1.5s infinite;
-    z-index: 10;
-  }
-  @keyframes gradientShift {
-    0%{background-position:0% 50%;}
-    50%{background-position:100% 50%;}
-    100%{background-position:0% 50%;}
-  }
-  @keyframes pulse {
-    0% { transform: scale(1);}
-    50% { transform: scale(1.05);}
-    100% { transform: scale(1);}
-  }
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Fireworks with Start Button in the Center</title>
+  <style>
+    html, body { 
+      height: 100%; 
+      margin: 0; 
+      display: flex; 
+      justify-content: center; 
+      align-items: center; 
+      background-color: #2b2b2b; /* Dark Gray Background */
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #2b2b2b; /* Dark Gray */
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: none; /* Hidden until start */
+      cursor: crosshair;
+    }
+
+    #startBtn {
+      padding: 18px 40px;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      background: linear-gradient(90deg, #ff4b2b, #ff416c, #fffb00, #00ffea, #00c6ff, #ff00ff);
+      background-size: 400% 400%;
+      box-shadow: 0 0 25px rgba(255,255,255,0.6);
+      cursor: pointer;
+      animation: gradientShift 6s ease infinite, pulse 1.5s infinite;
+      z-index: 10;
+      text-align: center;
+    }
+
+    /* Animation for background gradient */
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Animation for the pulse effect */
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+  </style>
 </head>
 <body>
   <canvas id="fireworks"></canvas>
@@ -55,126 +70,130 @@
     <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_0f52f7d37f.mp3?filename=fireworks-117812.mp3" type="audio/mpeg">
   </audio>
 
+  <!-- Start Button -->
   <button id="startBtn">✨ Start ✨</button>
 
-<script>
-const canvas = document.getElementById('fireworks');
-const ctx = canvas.getContext('2d');
-let W, H, DPR;
-function resize() {
-  W = window.innerWidth;
-  H = window.innerHeight;
-  DPR = Math.max(1, window.devicePixelRatio || 1);
-  canvas.style.width = W + 'px';
-  canvas.style.height = H + 'px';
-  canvas.width = Math.floor(W * DPR);
-  canvas.height = Math.floor(H * DPR);
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-}
-resize();
-window.addEventListener('resize', resize);
+  <script>
+    const canvas = document.getElementById('fireworks');
+    const ctx = canvas.getContext('2d');
+    let W, H, DPR;
+    
+    // Resize canvas to fit window size
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      DPR = Math.max(1, window.devicePixelRatio || 1);
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+      canvas.width = Math.floor(W * DPR);
+      canvas.height = Math.floor(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
 
-function rand(min, max){ return Math.random() * (max - min) + min; }
+    function rand(min, max) { return Math.random() * (max - min) + min; }
 
-class Particle {
-  constructor(x, y, hue) {
-    this.x = x;
-    this.y = y;
-    this.hue = (hue + rand(-40, 40)) % 360;
-    this.size = rand(1.5, 3);
-    this.vx = rand(-4, 4);
-    this.vy = rand(-4, 4);
-    this.gravity = 0.04;
-    this.life = Math.floor(rand(60, 100));
-    this.maxLife = this.life;
-  }
-  update() { this.x += this.vx; this.y += this.vy; this.vy += this.gravity; this.life--; }
-  draw(ctx) {
-    const alpha = Math.max(0, this.life / this.maxLife);
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.beginPath();
-    ctx.fillStyle = `hsl(${this.hue},100%,60%)`;
-    ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
-    ctx.fill();
-    ctx.restore();
-  }
-  isDead() { return this.life <= 0; }
-}
+    class Particle {
+      constructor(x, y, hue) {
+        this.x = x;
+        this.y = y;
+        this.hue = (hue + rand(-40, 40)) % 360;
+        this.size = rand(1.5, 3);
+        this.vx = rand(-4, 4);
+        this.vy = rand(-4, 4);
+        this.gravity = 0.04;
+        this.life = Math.floor(rand(60, 100));
+        this.maxLife = this.life;
+      }
+      update() { this.x += this.vx; this.y += this.vy; this.vy += this.gravity; this.life--; }
+      draw(ctx) {
+        const alpha = Math.max(0, this.life / this.maxLife);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.fillStyle = `hsl(${this.hue},100%,60%)`;
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
+        ctx.fill();
+        ctx.restore();
+      }
+      isDead() { return this.life <= 0; }
+    }
 
-class Firework {
-  constructor() {
-    this.x = rand(40, W - 40);
-    this.y = H;
-    this.targetY = rand(H * 0.3, H * 0.5);
-    this.hue = rand(0, 360);
-    this.size = 2;
-    this.speed = rand(4, 5);
-    this.exploded = false;
-    this.particles = [];
-  }
-  update() {
-    if (!this.exploded) {
-      this.y -= this.speed;
-      if (this.y <= this.targetY) this.explode();
-    } else {
-      for (let i = this.particles.length - 1; i >= 0; i--) {
-        const p = this.particles[i];
-        p.update();
-        if (p.isDead()) this.particles.splice(i, 1);
+    class Firework {
+      constructor() {
+        this.x = rand(40, W - 40);
+        this.y = H;
+        this.targetY = rand(H * 0.3, H * 0.5);
+        this.hue = rand(0, 360);
+        this.size = 2;
+        this.speed = rand(4, 5);
+        this.exploded = false;
+        this.particles = [];
+      }
+      update() {
+        if (!this.exploded) {
+          this.y -= this.speed;
+          if (this.y <= this.targetY) this.explode();
+        } else {
+          for (let i = this.particles.length - 1; i >= 0; i--) {
+            const p = this.particles[i];
+            p.update();
+            if (p.isDead()) this.particles.splice(i, 1);
+          }
+        }
+      }
+      draw(ctx) {
+        if (!this.exploded) {
+          ctx.beginPath();
+          ctx.fillStyle = `hsl(${this.hue},100%,60%)`;
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
+          ctx.fill();
+        } else {
+          for (const p of this.particles) p.draw(ctx);
+        }
+      }
+      explode() {
+        this.exploded = true;
+        const count = Math.floor(rand(50, 80));
+        for (let i = 0; i < count; i++) {
+          this.particles.push(new Particle(this.x, this.y, this.hue));
+        }
+      }
+      isDone() { return this.exploded && this.particles.length === 0; }
+    }
+
+    let fireworks = [];
+    let animationStarted = false;
+    
+    function animate() {
+      if (!animationStarted) return;
+      requestAnimationFrame(animate);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = 'rgba(43,43,43,0.3)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter';
+      if (Math.random() < 0.025) fireworks.push(new Firework());
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        const f = fireworks[i];
+        f.update();
+        f.draw(ctx);
+        if (f.isDone()) fireworks.splice(i, 1);
       }
     }
-  }
-  draw(ctx) {
-    if (!this.exploded) {
-      ctx.beginPath();
-      ctx.fillStyle = `hsl(${this.hue},100%,60%)`;
-      ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
-      ctx.fill();
-    } else {
-      for (const p of this.particles) p.draw(ctx);
-    }
-  }
-  explode() {
-    this.exploded = true;
-    const count = Math.floor(rand(50, 80));
-    for (let i = 0; i < count; i++) {
-      this.particles.push(new Particle(this.x, this.y, this.hue));
-    }
-  }
-  isDone() { return this.exploded && this.particles.length === 0; }
-}
 
-let fireworks = [];
-let animationStarted = false;
-function animate() {
-  if (!animationStarted) return;
-  requestAnimationFrame(animate);
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = 'rgba(43,43,43,0.3)';
-  ctx.fillRect(0,0,W,H);
-  ctx.globalCompositeOperation = 'lighter';
-  if (Math.random() < 0.025) fireworks.push(new Firework());
-  for (let i = fireworks.length-1; i>=0; i--) {
-    const f = fireworks[i];
-    f.update();
-    f.draw(ctx);
-    if (f.isDone()) fireworks.splice(i,1);
-  }
-}
+    /* === Start button === */
+    const fwSound = document.getElementById('fwSound');
+    const startBtn = document.getElementById('startBtn');
 
-/* === Start button === */
-const fwSound = document.getElementById('fwSound');
-const startBtn = document.getElementById('startBtn');
-
-startBtn.addEventListener('click', () => {
-  startBtn.style.display = 'none';
-  canvas.style.display = 'block';
-  fwSound.volume = 0.6;
-  fwSound.play();
-  animationStarted = true;
-  animate();
-});
-</script>
+    startBtn.addEventListener('click', () => {
+      startBtn.style.display = 'none';
+      canvas.style.display = 'block';
+      fwSound.volume = 0.6;
+      fwSound.play();
+      animationStarted = true;
+      animate();
+    });
+  </script>
 </body>
 </html>
